@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Multiplication Kakuro</title>
+    <style>
+        :root {
+            --tb-bg: #0f172a;
+            --tb-card: #162033;
+            --tb-card-border: #283854;
+            --tb-accent: #90D5FF;
+            --tb-accent-hover: #69c4fc;
+            --tb-accent-deep: #38bdf8;
+            --tb-violet: #a78bfa;
+            --tb-coral: #fb7185;
+            --tb-amber: #fbbf24;
+            --tb-green: #34d399;
+            --tb-red: #f87171;
+            --tb-text: #f8fafc;
+            --tb-subtext: #94a3b8;
+            --tb-grid-bg: #1e293b;
+            --tb-clue-bg: #5e586d;
+            --tb-clue-border: #7a738d;
+            --tb-cell-bg: #ffffff;
+            --tb-cell-border: #cbd5e1;
+            --tb-cell-text: #1e293b;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 12% 8%, rgba(144, 213, 255, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 14%, rgba(167, 139, 250, 0.15), transparent 38%),
+                radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.10), transparent 42%),
+                var(--tb-bg);
+            color: var(--tb-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            gap: 8px;
+        }
+
+        header {
+            width: 100%;
+            max-width: 650px;
+            background: linear-gradient(135deg, rgba(22, 32, 51, 0.96), rgba(30, 41, 66, 0.96));
+            border: 1px solid rgba(144, 213, 255, 0.28);
+            border-radius: 14px;
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--tb-accent), var(--tb-violet));
+            color: #0b1120;
+            font-weight: 800;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 12px rgba(144, 213, 255, 0.28);
+        }
+
+        .user-details .name {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .user-details .app-tag {
+            font-size: 0.75rem;
+            color: var(--tb-accent);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-badge-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .stat-badge {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(144, 213, 255, 0.25);
+            padding: 6px 11px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.72rem;
+            text-align: center;
+            color: var(--tb-accent);
+        }
+
+        .stat-badge span {
+            color: var(--tb-amber);
+            font-size: 0.92rem;
+            display: block;
+            margin-top: 1px;
+        }
+
+        .stat-badge.daily-badge {
+            border-color: rgba(52, 211, 153, 0.35);
+            color: #a7f3d0;
+        }
+
+        .stat-badge.daily-badge span {
+            color: var(--tb-green);
+        }
+
+        .tab-bar {
+            width: 100%;
+            max-width: 650px;
+            display: flex;
+            gap: 4px;
+            background: var(--tb-card);
+            border-radius: 12px;
+            padding: 5px;
+            border: 1px solid var(--tb-card-border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 4px;
+            border: none;
+            background: transparent;
+            color: var(--tb-subtext);
+            font-weight: 700;
+            font-size: 0.7rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.18s;
+            text-transform: uppercase;
+        }
+
+        .tab-btn:hover {
+            color: var(--tb-accent);
+            background: rgba(144, 213, 255, 0.08);
+        }
+
+        .tab-btn.active {
+            background: var(--tb-accent);
+            color: #091322;
+            box-shadow: 0 2px 10px rgba(144, 213, 255, 0.35);
+        }
+
+        .workspace {
+            width: 100%;
+            max-width: 650px;
+            background: var(--tb-card);
+            border: 1px solid var(--tb-card-border);
+            border-radius: 16px;
+            padding: 18px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 28px rgba(2, 6, 23, 0.5);
+        }
+
+        .view-panel {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .view-panel.active {
+            display: flex;
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--tb-accent);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 0.4px;
+        }
+
+        .panel-subtitle {
+            font-size: 0.85rem;
+            color: var(--tb-subtext);
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .tb-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: 0.15s;
+        }
+
+        .tb-btn:active {
+            transform: scale(0.99);
+        }
+
+        .tb-btn-primary {
+            background: linear-gradient(135deg, var(--tb-accent), #bae6fd);
+            color: #081221;
+            box-shadow: 0 4px 14px rgba(144, 213, 255, 0.25);
+        }
+
+        .tb-btn-primary:hover {
+            background: linear-gradient(135deg, var(--tb-accent-hover), var(--tb-accent));
+        }
+
+        .tb-btn-success {
+            background: linear-gradient(135deg, var(--tb-green), #6ee7b7);
+            color: #062016;
+        }
+
+        .tb-btn-danger {
+            background: linear-gradient(135deg, var(--tb-coral), #f43f5e);
+            color: #fff;
+        }
+
+        /* Homepage */
+        .home-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .home-card {
+            background: #10192b;
+            border: 1px solid var(--tb-card-border);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.18s;
+        }
+
+        .home-card:nth-child(1) { border-top: 3px solid var(--tb-accent); }
+        .home-card:nth-child(2) { border-top: 3px solid var(--tb-amber); }
+        .home-card:nth-child(3) { border-top: 3px solid var(--tb-violet); }
+        .home-card:nth-child(4) { border-top: 3px solid var(--tb-green); }
+
+        .home-card:hover {
+            border-color: var(--tb-accent);
+            background: #162238;
+            transform: translateY(-2px);
+        }
+
+        .home-card-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .home-card-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        /* Levels */
+        .level-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .level-card {
+            background: #10192b;
+            border: 1px solid var(--tb-card-border);
+            padding: 14px 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .level-card:hover {
+            border-color: var(--tb-accent);
+        }
+
+        .level-card.selected {
+            border-color: var(--tb-accent);
+            background: rgba(144, 213, 255, 0.14);
+            box-shadow: 0 0 0 1px rgba(144, 213, 255, 0.4);
+        }
+
+        .level-info .title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--tb-accent);
+        }
+
+        .level-info .desc {
+            font-size: 0.75rem;
+            color: var(--tb-subtext);
+            margin-top: 2px;
+        }
+
+        /* Game Board */
+        .game-status-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #10192b;
+            padding: 9px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(144, 213, 255, 0.25);
+            margin-bottom: 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .board-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: auto;
+            padding: 10px 6px;
+        }
+
+        .kakuro-board {
+            display: grid;
+            gap: 5px;
+            background: linear-gradient(145deg, #e0f2fe, #f0f9ff);
+            padding: 14px;
+            border-radius: 16px;
+            border: 2px solid var(--tb-accent);
+            box-shadow: 0 10px 24px rgba(144, 213, 255, 0.18);
+        }
+
+        .grid-node {
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .node-empty {
+            background: var(--tb-clue-bg);
+            border: 1px solid var(--tb-clue-border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .node-target {
+            background: var(--tb-clue-bg);
+            border: 1px solid var(--tb-clue-border);
+            color: #ffffff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        /* Diagonal split line only when a clue cell has BOTH right and down clues */
+        .node-target.split::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 142%;
+            height: 1.5px;
+            background: rgba(255, 255, 255, 0.55);
+            transform: rotate(45deg);
+            transform-origin: top left;
+            pointer-events: none;
+        }
+
+        .target-col {
+            position: absolute;
+            bottom: 4px;
+            left: 6px;
+            color: #ffffff;
+            font-weight: 800;
+            line-height: 1;
+            z-index: 1;
+        }
+
+        .target-row {
+            position: absolute;
+            top: 5px;
+            right: 6px;
+            color: #e0f2fe;
+            font-weight: 800;
+            line-height: 1;
+            z-index: 1;
+        }
+
+        .node-input {
+            background: var(--tb-cell-bg);
+            border: 1.5px solid var(--tb-cell-border);
+            color: var(--tb-cell-text);
+            outline: none;
+            text-align: center;
+            font-weight: 800;
+            border-radius: 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.16s, border-color 0.16s, box-shadow 0.16s, transform 0.1s;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+        }
+
+        .node-input.keypad-active {
+            border: 2px solid #0284c7;
+            background: #e0f2fe;
+            color: #0c4a6e;
+            box-shadow: 0 0 0 3px rgba(144, 213, 255, 0.55);
+        }
+
+        .node-input.duplicate-error {
+            background-color: #ffe4e6 !important;
+            border: 2px solid #e11d48 !important;
+            color: #be123c !important;
+        }
+
+        /* Dynamic Sizes (3x3 up to 6x6 board dimensions) */
+        .grid-size-3 .grid-node { width: 64px; height: 64px; font-size: 1.3rem; }
+        .grid-size-3 .target-col, .grid-size-3 .target-row { font-size: 0.85rem; }
+
+        .grid-size-4 .grid-node { width: 56px; height: 56px; font-size: 1.18rem; }
+        .grid-size-4 .target-col, .grid-size-4 .target-row { font-size: 0.76rem; }
+
+        .grid-size-5 .grid-node { width: 48px; height: 48px; font-size: 1.04rem; }
+        .grid-size-5 .target-col, .grid-size-5 .target-row { font-size: 0.68rem; }
+
+        .grid-size-6 .grid-node { width: 42px; height: 42px; font-size: 0.94rem; }
+        .grid-size-6 .target-col, .grid-size-6 .target-row { font-size: 0.6rem; }
+
+        /* Number Pad */
+        .numpad-container {
+            width: 100%;
+            max-width: 440px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+            margin-bottom: 8px;
+            background: #10192b;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(144, 213, 255, 0.25);
+        }
+
+        .numpad-btn {
+            height: 46px;
+            border-radius: 9px;
+            border: 1px solid rgba(144, 213, 255, 0.22);
+            background: #1b2a46;
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.12s, border-color 0.12s, transform 0.08s;
+            user-select: none;
+        }
+
+        .numpad-btn:hover {
+            border-color: var(--tb-accent);
+            background: #24385c;
+            color: var(--tb-accent);
+        }
+
+        .numpad-btn:active {
+            transform: scale(0.96);
+        }
+
+        .numpad-btn.numpad-backspace {
+            color: var(--tb-coral);
+            font-size: 1.1rem;
+        }
+
+        .numpad-btn.numpad-submit {
+            background: var(--tb-accent);
+            border-color: var(--tb-accent);
+            color: #081221;
+            font-size: 1.25rem;
+        }
+
+        .numpad-btn.numpad-submit:hover {
+            background: var(--tb-accent-hover);
+            color: #081221;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* Alerts */
+        .alert-box {
+            width: 100%;
+            padding: 11px;
+            border-radius: 9px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .alert-box.success {
+            display: block;
+            background: rgba(52, 211, 153, 0.16);
+            color: var(--tb-green);
+            border: 1px solid var(--tb-green);
+        }
+
+        .alert-box.error {
+            display: block;
+            background: rgba(251, 113, 133, 0.16);
+            color: var(--tb-coral);
+            border: 1px solid var(--tb-coral);
+        }
+
+        /* Scorecard */
+        .sc-level-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .sc-level-card {
+            background: #10192b;
+            border: 1px solid var(--tb-card-border);
+            border-top: 3px solid var(--tb-accent);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sc-level-card:nth-child(2) { border-top-color: var(--tb-amber); }
+        .sc-level-card:nth-child(3) { border-top-color: var(--tb-violet); }
+        .sc-level-card:nth-child(4) { border-top-color: var(--tb-coral); }
+
+        .sc-level-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .sc-level-header .view-daily {
+            font-size: 0.72rem;
+            color: var(--tb-accent);
+            text-transform: uppercase;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sc-metric-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--tb-subtext);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .sc-metric-row span {
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .daily-breakdown-panel {
+            display: none;
+            background: #0b1120;
+            border: 1px dashed var(--tb-accent);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 6px;
+            font-size: 0.75rem;
+        }
+
+        .daily-breakdown-panel.active {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sc-summary-title {
+            width: 100%;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--tb-amber);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .sc-summary-box {
+            width: 100%;
+            background: #10192b;
+            border: 1px solid var(--tb-card-border);
+            border-left: 4px solid var(--tb-accent);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--tb-accent);
+            margin-bottom: 20px;
+        }
+
+        .sc-summary-box .metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.75rem;
+            color: var(--tb-subtext);
+        }
+
+        .sc-summary-box .metrics span {
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .sc-summary-box .metrics span.acc {
+            color: var(--tb-accent);
+        }
+
+        .sc-summary-box .metrics span.stars {
+            color: var(--tb-amber);
+        }
+
+        /* Badges */
+        .badge-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .badge-item {
+            background: #10192b;
+            border: 1px solid var(--tb-card-border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .badge-item.unlocked {
+            border-color: var(--tb-green);
+            background: rgba(52, 211, 153, 0.08);
+        }
+
+        .badge-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #1e293b;
+            color: var(--tb-subtext);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .badge-item.unlocked .badge-icon {
+            background: linear-gradient(135deg, var(--tb-amber), #fb923c);
+            color: #0f172a;
+        }
+
+        .badge-status {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--tb-subtext);
+            text-transform: uppercase;
+        }
+
+        .badge-status.active {
+            color: var(--tb-green);
+        }
+
+        /* Accounts */
+        .account-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .account-item {
+            background: #10192b;
+            border: 1px solid var(--tb-card-border);
+            padding: 12px 16px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .account-item.active {
+            border-color: var(--tb-accent);
+            background: rgba(144, 213, 255, 0.12);
+        }
+
+        .tb-input-field {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(144, 213, 255, 0.3);
+            background: #10192b;
+            color: #fff;
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .tb-input-field:focus {
+            border-color: var(--tb-accent);
+            box-shadow: 0 0 0 2px rgba(144, 213, 255, 0.22);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="user-profile" onclick="switchTab('account')">
+        <div class="user-avatar" id="avatar-icon">S</div>
+        <div class="user-details">
+            <div class="name" id="user-display-name">Student 1</div>
+            <div class="app-tag">Welcome</div>
+        </div>
+    </div>
+    <div class="stat-badge-group">
+        <div class="stat-badge daily-badge">TODAY <span id="lbl-daily">0</span></div>
+        <div class="stat-badge">STARS <span id="lbl-stars">0 ★</span></div>
+    </div>
+</header>
+
+<div class="tab-bar">
+    <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">Home</button>
+    <button class="tab-btn" data-tab="levels" onclick="switchTab('levels')">Levels</button>
+    <button class="tab-btn" data-tab="game" onclick="switchTab('game')">Arena</button>
+    <button class="tab-btn" data-tab="report" onclick="switchTab('report')">Scorecard</button>
+    <button class="tab-btn" data-tab="badges" onclick="switchTab('badges')">Badges</button>
+    <button class="tab-btn" data-tab="account" onclick="switchTab('account')">Accounts</button>
+</div>
+
+<div class="workspace">
+    <div id="view-home" class="view-panel active">
+        <div class="panel-title">Multiplication Kakuro</div>
+        <div class="panel-subtitle">Fill each run with unique digits (1–9) so products match the target clues</div>
+
+        <div class="home-grid">
+            <div class="home-card" onclick="switchTab('game')">
+                <div class="home-card-icon">🎯</div>
+                <div class="home-card-title">Quick Play</div>
+            </div>
+            <div class="home-card" onclick="switchTab('levels')">
+                <div class="home-card-icon">⚡</div>
+                <div class="home-card-title">Select Level</div>
+            </div>
+            <div class="home-card" onclick="switchTab('report')">
+                <div class="home-card-icon">📊</div>
+                <div class="home-card-title">Scorecard</div>
+            </div>
+            <div class="home-card" onclick="switchTab('badges')">
+                <div class="home-card-icon">🏆</div>
+                <div class="home-card-title">Achievements</div>
+            </div>
+        </div>
+
+        <button class="tb-btn tb-btn-primary" onclick="startNewSession()">LAUNCH PUZZLE SESSION</button>
+    </div>
+
+    <div id="view-levels" class="view-panel">
+        <div class="panel-title">Select Difficulty</div>
+        <div class="panel-subtitle">Easy (3x3), Medium (Custom), Difficult (4x4), and Challenging (5x5)</div>
+
+        <div class="level-list">
+            <div class="level-card" id="lvl-btn-1" onclick="selectLevel(1)">
+                <div class="level-info"><div class="title">Easy</div><div class="desc">3x3 Square Grid (2x2 Inputs) | Factors 1–9</div></div>
+                <div class="stat-badge">3x3</div>
+            </div>
+            <div class="level-card" id="lvl-btn-2" onclick="selectLevel(2)">
+                <div class="level-info"><div class="title">Medium</div><div class="desc">Custom Kakuro Grid with Diagonal Clues | Factors 1–9</div></div>
+                <div class="stat-badge">Custom</div>
+            </div>
+            <div class="level-card" id="lvl-btn-3" onclick="selectLevel(3)">
+                <div class="level-info"><div class="title">Difficult</div><div class="desc">4x4 Square Grid (3x3 Inputs) | Factors 1–9</div></div>
+                <div class="stat-badge">4x4</div>
+            </div>
+            <div class="level-card" id="lvl-btn-4" onclick="selectLevel(4)">
+                <div class="level-info"><div class="title">Challenging</div><div class="desc">5x5 Square Grid (4x4 Inputs) | Factors 1–9</div></div>
+                <div class="stat-badge">5x5</div>
+            </div>
+        </div>
+
+        <button class="tb-btn tb-btn-primary" onclick="switchTab('game')">CONFIRM & START</button>
+    </div>
+
+    <div id="view-game" class="view-panel">
+        <div class="game-status-bar">
+            <div>MODE: <span id="game-lbl-lvl" style="color:var(--tb-accent)">EASY</span></div>
+            <div>TIME: <span id="game-timer" style="color:var(--tb-amber)">00:00</span></div>
+        </div>
+
+        <div class="board-container">
+            <div id="board" class="kakuro-board"></div>
+        </div>
+
+        <div id="alert" class="alert-box"></div>
+
+        <div class="numpad-container" id="numpad" aria-label="Number Pad">
+            <button type="button" class="numpad-btn" onclick="pressDigit('1')">1</button>
+            <button type="button" class="numpad-btn" onclick="pressDigit('2')">2</button>
+            <button type="button" class="numpad-btn" onclick="pressDigit('3')">3</button>
+            <button type="button" class="numpad-btn" onclick="pressDigit('4')">4</button>
+            <button type="button" class="numpad-btn" onclick="pressDigit('5')">5</button>
+            <button type="button" class="numpad-btn" onclick="pressDigit('6')">6</button>
+            <button type="button" class="numpad-btn" onclick="pressDigit('7')">7</button>
+            <button type="button" class="numpad-btn" onclick="pressDigit('8')">8</button>
+            <button type="button" class="numpad-btn" onclick="pressDigit('9')">9</button>
+            <button type="button" class="numpad-btn numpad-backspace" onclick="pressBackspace()" title="Delete">⌫</button>
+            <button type="button" class="numpad-btn" onclick="pressDigit('0')">0</button>
+            <button type="button" class="numpad-btn numpad-submit" onclick="verifySolution()" title="Submit">✓</button>
+        </div>
+
+        <div class="action-row">
+            <button class="tb-btn tb-btn-success" onclick="verifySolution()">SUBMIT</button>
+            <button class="tb-btn tb-btn-primary" onclick="startNewSession()">NEXT PUZZLE</button>
+        </div>
+    </div>
+
+    <div id="view-report" class="view-panel">
+        <div class="panel-title">SCORECARD EVALUATION</div>
+        <div class="panel-subtitle">Click any level card to view its daily breakdown</div>
+
+        <div class="sc-level-list">
+            <div class="sc-level-card">
+                <div class="sc-level-header">
+                    <div>EASY (3x3)</div>
+                    <div class="view-daily" onclick="toggleDailyBreakdown(1)">VIEW DAILY ➔</div>
+                </div>
+                <div class="sc-metric-row"><div>GAMES PLAYED</div><span id="sc-l1-played">0</span></div>
+                <div class="sc-metric-row"><div>ACCURACY</div><span id="sc-l1-acc">NA</span></div>
+                <div class="sc-metric-row"><div>STARS EARNED</div><span id="sc-l1-stars">0</span></div>
+                <div class="sc-metric-row"><div>AVG TIME</div><span id="sc-l1-time">0s</span></div>
+                <div id="daily-panel-1" class="daily-breakdown-panel"></div>
+            </div>
+
+            <div class="sc-level-card">
+                <div class="sc-level-header">
+                    <div>MEDIUM (Custom)</div>
+                    <div class="view-daily" onclick="toggleDailyBreakdown(2)">VIEW DAILY ➔</div>
+                </div>
+                <div class="sc-metric-row"><div>GAMES PLAYED</div><span id="sc-l2-played">0</span></div>
+                <div class="sc-metric-row"><div>ACCURACY</div><span id="sc-l2-acc">NA</span></div>
+                <div class="sc-metric-row"><div>STARS EARNED</div><span id="sc-l2-stars">0</span></div>
+                <div class="sc-metric-row"><div>AVG TIME</div><span id="sc-l2-time">0s</span></div>
+                <div id="daily-panel-2" class="daily-breakdown-panel"></div>
+            </div>
+
+            <div class="sc-level-card">
+                <div class="sc-level-header">
+                    <div>DIFFICULT (4x4)</div>
+                    <div class="view-daily" onclick="toggleDailyBreakdown(3)">VIEW DAILY ➔</div>
+                </div>
+                <div class="sc-metric-row"><div>GAMES PLAYED</div><span id="sc-l3-played">0</span></div>
+                <div class="sc-metric-row"><div>ACCURACY</div><span id="sc-l3-acc">NA</span></div>
+                <div class="sc-metric-row"><div>STARS EARNED</div><span id="sc-l3-stars">0</span></div>
+                <div class="sc-metric-row"><div>AVG TIME</div><span id="sc-l3-time">0s</span></div>
+                <div id="daily-panel-3" class="daily-breakdown-panel"></div>
+            </div>
+
+            <div class="sc-level-card">
+                <div class="sc-level-header">
+                    <div>CHALLENGING (5x5)</div>
+                    <div class="view-daily" onclick="toggleDailyBreakdown(4)">VIEW DAILY ➔</div>
+                </div>
+                <div class="sc-metric-row"><div>GAMES PLAYED</div><span id="sc-l4-played">0</span></div>
+                <div class="sc-metric-row"><div>ACCURACY</div><span id="sc-l4-acc">NA</span></div>
+                <div class="sc-metric-row"><div>STARS EARNED</div><span id="sc-l4-stars">0</span></div>
+                <div class="sc-metric-row"><div>AVG TIME</div><span id="sc-l4-time">0s</span></div>
+                <div id="daily-panel-4" class="daily-breakdown-panel"></div>
+            </div>
+        </div>
+
+        <div class="sc-summary-title">OVERALL DAILY SUMMARY</div>
+
+        <div class="sc-summary-box">
+            <div id="sc-today-date"></div>
+            <div class="metrics">
+                <div>Puzzles: <span id="sc-ov-puzzles">0</span></div>
+                <div>Accuracy: <span id="sc-ov-acc" class="acc">0%</span></div>
+                <div>Avg Time: <span id="sc-ov-time">0s</span></div>
+                <div>Stars: <span id="sc-ov-stars" class="stars">0 ★</span></div>
+            </div>
+        </div>
+
+        <button class="tb-btn tb-btn-danger" onclick="clearScorecardHistory()">RESET SCORECARD STATS</button>
+    </div>
+
+    <div id="view-badges" class="view-panel">
+        <div class="panel-title">TIER BADGES</div>
+        <div class="panel-subtitle">Earn stars to unlock milestone achievements</div>
+        <div class="badge-list" id="badge-container"></div>
+    </div>
+
+    <div id="view-account" class="view-panel">
+        <div class="panel-title">Manage Accounts</div>
+        <div class="panel-subtitle">Switch active profile or add a new learner</div>
+        <div class="account-list" id="account-list-container"></div>
+        <input type="text" id="input-new-account" class="tb-input-field" placeholder="Enter New Account Name" />
+        <button class="tb-btn tb-btn-primary" style="margin-bottom: 10px;" onclick="createAccount()">ADD NEW ACCOUNT</button>
+        <button class="tb-btn tb-btn-danger" onclick="deleteCurrentAccount()">DELETE CURRENT ACCOUNT</button>
+    </div>
+</div>
+
+<script>
+    // 1 = Easy (3x3 square), 2 = Medium (Custom Kakuro), 3 = Difficult (4x4 square), 4 = Challenging (5x5 square)
+    const LEVEL_KEYS = [1, 2, 3, 4];
+    const LEVEL_NAMES = {
+        1: 'EASY',
+        2: 'MEDIUM',
+        3: 'DIFFICULT',
+        4: 'CHALLENGING'
+    };
+
+    // Custom Kakuro template for Medium mode ('B' = blocked, 'I' = white input)
+    const MEDIUM_CUSTOM_MASKS = [
+        [
+            ['B', 'B', 'B', 'B'],
+            ['B', 'B', 'I', 'I'],
+            ['B', 'I', 'I', 'I'],
+            ['B', 'I', 'I', 'B']
+        ]
+    ];
+
+    function createEmptyStats() {
+        return {
+            1: { played: 0, solved: 0, totalTime: 0, stars: 0, daily: {} },
+            2: { played: 0, solved: 0, totalTime: 0, stars: 0, daily: {} },
+            3: { played: 0, solved: 0, totalTime: 0, stars: 0, daily: {} },
+            4: { played: 0, solved: 0, totalTime: 0, stars: 0, daily: {} }
+        };
+    }
+
+    function getTodayDateKey() {
+        return new Date().toISOString().split('T')[0];
+    }
+
+    const BADGE_DEFINITIONS = [
+        { name: "Kakuro Novice", req: 0 },
+        { name: "Factor Apprentice", req: 20 },
+        { name: "Grid Master", req: 60 },
+        { name: "Product Virtuoso", req: 120 },
+        { name: "Kakuro Grandmaster", req: 220 }
+    ];
+
+    let db = JSON.parse(localStorage.getItem('tb_kakuro_db')) || {
+        activeUser: 'Student 1',
+        users: {
+            'Student 1': {
+                level: 1,
+                stars: 0,
+                dailyScorecard: {},
+                stats: createEmptyStats()
+            }
+        }
+    };
+
+    let sessionTimer = null;
+    let secondsElapsed = 0;
+    let activeInputElement = null;
+    let currentPuzzlePlayedRecorded = false;
+    let currentBoardData = null;
+
+    function saveDB() {
+        localStorage.setItem('tb_kakuro_db', JSON.stringify(db));
+        refreshHeaderUI();
+    }
+
+    function getCurrentUserData() {
+        if (!db.users[db.activeUser]) {
+            db.users[db.activeUser] = {
+                level: 1,
+                stars: 0,
+                dailyScorecard: {},
+                stats: createEmptyStats()
+            };
+        }
+        const u = db.users[db.activeUser];
+        if (!LEVEL_KEYS.includes(u.level)) u.level = 1;
+        if (u.stars === undefined) u.stars = 0;
+        if (!u.dailyScorecard) u.dailyScorecard = {};
+        if (!u.stats) u.stats = createEmptyStats();
+
+        LEVEL_KEYS.forEach(k => {
+            if (!u.stats[k]) u.stats[k] = { played: 0, solved: 0, totalTime: 0, stars: 0, daily: {} };
+            if (!u.stats[k].daily) u.stats[k].daily = {};
+        });
+        return u;
+    }
+
+    function getTodaySolvedCount() {
+        const user = getCurrentUserData();
+        return user.dailyScorecard[getTodayDateKey()] || 0;
+    }
+
+    function incrementTodaySolvedCount() {
+        const user = getCurrentUserData();
+        const todayKey = getTodayDateKey();
+        user.dailyScorecard[todayKey] = (user.dailyScorecard[todayKey] || 0) + 1;
+    }
+
+    function refreshHeaderUI() {
+        const user = getCurrentUserData();
+        document.getElementById('user-display-name').textContent = db.activeUser;
+        document.getElementById('avatar-icon').textContent = (db.activeUser.trim()[0] || 'S').toUpperCase();
+        document.getElementById('lbl-daily').textContent = getTodaySolvedCount();
+        document.getElementById('lbl-stars').textContent = `${user.stars} ★`;
+        document.getElementById('game-lbl-lvl').textContent = LEVEL_NAMES[user.level] || 'EASY';
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.view-panel').forEach(panel => {
+            panel.classList.toggle('active', panel.id === `view-${tabName}`);
+        });
+
+        if (tabName === 'levels') renderLevelSelection();
+        if (tabName === 'game' && !document.getElementById('board').children.length) {
+            startNewSession();
+        }
+        if (tabName === 'report') renderScorecard();
+        if (tabName === 'badges') renderBadges();
+        if (tabName === 'account') renderAccounts();
+    }
+
+    function renderLevelSelection() {
+        const user = getCurrentUserData();
+        LEVEL_KEYS.forEach(lvl => {
+            const card = document.getElementById(`lvl-btn-${lvl}`);
+            if (card) card.classList.toggle('selected', user.level === lvl);
+        });
+    }
+
+    function selectLevel(lvl) {
+        const user = getCurrentUserData();
+        user.level = lvl;
+        saveDB();
+        renderLevelSelection();
+        startNewSession();
+    }
+
+    function showAlert(type, message) {
+        const box = document.getElementById('alert');
+        box.className = `alert-box ${type}`;
+        box.textContent = message;
+    }
+
+    function clearAlert() {
+        const box = document.getElementById('alert');
+        box.className = 'alert-box';
+        box.textContent = '';
+    }
+
+    function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    function startTimer() {
+        clearInterval(sessionTimer);
+        secondsElapsed = 0;
+        document.getElementById('game-timer').textContent = '00:00';
+        sessionTimer = setInterval(() => {
+            secondsElapsed++;
+            document.getElementById('game-timer').textContent = formatTime(secondsElapsed);
+        }, 1000);
+    }
+
+    function pickUniqueDigits(count) {
+        const pool = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, count);
+    }
+
+    function buildSquareKakuro(inputDim) {
+        const totalSize = inputDim + 1;
+        const solution = Array.from({ length: inputDim }, () => pickUniqueDigits(inputDim));
+
+        const targetRowProducts = solution.map(row => row.reduce((acc, v) => acc * v, 1));
+        const targetColProducts = [];
+        for (let c = 0; c < inputDim; c++) {
+            let prod = 1;
+            for (let r = 0; r < inputDim; r++) {
+                prod *= solution[r][c];
+            }
+            targetColProducts.push(prod);
+        }
+
+        const grid = Array.from({ length: totalSize }, (_, r) =>
+            Array.from({ length: totalSize }, (__, c) => {
+                if (r === 0 && c === 0) {
+                    return { type: 'blocked', right: undefined, down: undefined };
+                }
+                if (r === 0) {
+                    return { type: 'clue', right: undefined, down: targetColProducts[c - 1] };
+                }
+                if (c === 0) {
+                    return { type: 'clue', right: targetRowProducts[r - 1], down: undefined };
+                }
+                return { type: 'input', right: undefined, down: undefined };
+            })
+        );
+
+        const runsMetadata = [];
+        for (let r = 1; r < totalSize; r++) {
+            const cells = [];
+            for (let c = 1; c < totalSize; c++) cells.push(`${r},${c}`);
+            runsMetadata.push({
+                direction: 'right',
+                product: targetRowProducts[r - 1],
+                cells
+            });
+        }
+        for (let c = 1; c < totalSize; c++) {
+            const cells = [];
+            for (let r = 1; r < totalSize; r++) cells.push(`${r},${c}`);
+            runsMetadata.push({
+                direction: 'down',
+                product: targetColProducts[c - 1],
+                cells
+            });
+        }
+
+        return { rows: totalSize, cols: totalSize, grid, runsMetadata };
+    }
+
+    function buildCustomKakuro() {
+        const mask = MEDIUM_CUSTOM_MASKS[Math.floor(Math.random() * MEDIUM_CUSTOM_MASKS.length)];
+        const rows = mask.length;
+        const cols = mask[0].length;
+
+        const hRuns = [];
+        const vRuns = [];
+
+        for (let r = 0; r < rows; r++) {
+            let c = 0;
+            while (c < cols) {
+                if (mask[r][c] === 'I') {
+                    const run = [];
+                    while (c < cols && mask[r][c] === 'I') {
+                        run.push([r, c]);
+                        c++;
+                    }
+                    if (run.length >= 2) {
+                        hRuns.push({ cells: run, cluePos: [r, run[0][1] - 1] });
+                    }
+                } else {
+                    c++;
+                }
+            }
+        }
+
+        for (let c = 0; c < cols; c++) {
+            let r = 0;
+            while (r < rows) {
+                if (mask[r][c] === 'I') {
+                    const run = [];
+                    while (r < rows && mask[r][c] === 'I') {
+                        run.push([r, c]);
+                        r++;
+                    }
+                    if (run.length >= 2) {
+                        vRuns.push({ cells: run, cluePos: [run[0][0] - 1, c] });
+                    }
+                } else {
+                    r++;
+                }
+            }
+        }
+
+        const sol = Array.from({ length: rows }, () => Array(cols).fill(null));
+        const inputCoords = [];
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                if (mask[r][c] === 'I') inputCoords.push([r, c]);
+            }
+        }
+
+        const cellRuns = new Map();
+        inputCoords.forEach(([r, c]) => cellRuns.set(`${r},${c}`, []));
+        hRuns.forEach((run, idx) => run.cells.forEach(([r, c]) => cellRuns.get(`${r},${c}`).push({ type: 'h', idx })));
+        vRuns.forEach((run, idx) => run.cells.forEach(([r, c]) => cellRuns.get(`${r},${c}`).push({ type: 'v', idx })));
+
+        function canPlace(r, c, digit) {
+            for (const info of cellRuns.get(`${r},${c}`)) {
+                const runCells = info.type === 'h' ? hRuns[info.idx].cells : vRuns[info.idx].cells;
+                for (const [rr, cc] of runCells) {
+                    if ((rr !== r || cc !== c) && sol[rr][cc] === digit) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function solve(pos) {
+            if (pos === inputCoords.length) return true;
+            const [r, c] = inputCoords[pos];
+            const candidates = pickUniqueDigits(9);
+            for (const d of candidates) {
+                if (canPlace(r, c, d)) {
+                    sol[r][c] = d;
+                    if (solve(pos + 1)) return true;
+                    sol[r][c] = null;
+                }
+            }
+            return false;
+        }
+
+        solve(0);
+
+        const grid = Array.from({ length: rows }, (_, r) =>
+            Array.from({ length: cols }, (__, c) => ({
+                type: mask[r][c] === 'I' ? 'input' : 'blocked',
+                right: undefined,
+                down: undefined
+            }))
+        );
+
+        const runsMetadata = [];
+
+        hRuns.forEach(run => {
+            const product = run.cells.reduce((acc, [r, c]) => acc * sol[r][c], 1);
+            const [cr, cc] = run.cluePos;
+            if (cr >= 0 && cc >= 0 && grid[cr][cc].type !== 'input') {
+                grid[cr][cc].type = 'clue';
+                grid[cr][cc].right = product;
+            }
+            runsMetadata.push({
+                direction: 'right',
+                product,
+                cells: run.cells.map(([r, c]) => `${r},${c}`)
+            });
+        });
+
+        vRuns.forEach(run => {
+            const product = run.cells.reduce((acc, [r, c]) => acc * sol[r][c], 1);
+            const [cr, cc] = run.cluePos;
+            if (cr >= 0 && cc >= 0 && grid[cr][cc].type !== 'input') {
+                grid[cr][cc].type = 'clue';
+                grid[cr][cc].down = product;
+            }
+            runsMetadata.push({
+                direction: 'down',
+                product,
+                cells: run.cells.map(([r, c]) => `${r},${c}`)
+            });
+        });
+
+        return { rows, cols, grid, runsMetadata };
+    }
+
+    function generatePuzzleForLevel(level) {
+        if (level === 1) return buildSquareKakuro(2); // 3x3 grid
+        if (level === 2) return buildCustomKakuro(); // Medium custom grid
+        if (level === 3) return buildSquareKakuro(3); // 4x4 grid
+        return buildSquareKakuro(4); // 5x5 grid
+    }
+
+    function startNewSession() {
+        clearAlert();
+        const user = getCurrentUserData();
+        currentBoardData = generatePuzzleForLevel(user.level);
+
+        const board = document.getElementById('board');
+        board.className = `kakuro-board grid-size-${currentBoardData.cols}`;
+        board.style.gridTemplateColumns = `repeat(${currentBoardData.cols}, auto)`;
+        board.innerHTML = '';
+        activeInputElement = null;
+
+        for (let r = 0; r < currentBoardData.rows; r++) {
+            for (let c = 0; c < currentBoardData.cols; c++) {
+                const cellData = currentBoardData.grid[r][c];
+                const el = document.createElement('div');
+
+                if (cellData.type === 'blocked') {
+                    el.className = 'grid-node node-empty';
+                } else if (cellData.type === 'clue') {
+                    const hasRight = cellData.right !== undefined;
+                    const hasDown = cellData.down !== undefined;
+                    el.className = `grid-node node-target${hasRight && hasDown ? ' split' : ''}`;
+                    if (hasRight) {
+                        const rSpan = document.createElement('div');
+                        rSpan.className = 'target-row';
+                        rSpan.textContent = cellData.right;
+                        el.appendChild(rSpan);
+                    }
+                    if (hasDown) {
+                        const dSpan = document.createElement('div');
+                        dSpan.className = 'target-col';
+                        dSpan.textContent = cellData.down;
+                        el.appendChild(dSpan);
+                    }
+                } else {
+                    el.className = 'grid-node node-input';
+                    el.dataset.coord = `${r},${c}`;
+                    el.addEventListener('click', () => setActiveInput(el));
+                    if (!activeInputElement) activeInputElement = el;
+                }
+
+                board.appendChild(el);
+            }
+        }
+
+        if (activeInputElement) {
+            setActiveInput(activeInputElement);
+        }
+
+        currentPuzzlePlayedRecorded = false;
+        startTimer();
+        refreshHeaderUI();
+    }
+
+    function setActiveInput(el) {
+        document.querySelectorAll('.node-input.keypad-active').forEach(node => {
+            node.classList.remove('keypad-active');
+        });
+        activeInputElement = el;
+        if (el) el.classList.add('keypad-active');
+    }
+
+    function highlightRunDuplicates() {
+        const inputs = Array.from(document.querySelectorAll('.node-input'));
+        inputs.forEach(inp => inp.classList.remove('duplicate-error'));
+        if (!currentBoardData) return;
+
+        const valuesByCoord = {};
+        inputs.forEach(inp => {
+            valuesByCoord[inp.dataset.coord] = inp.textContent.trim();
+        });
+
+        currentBoardData.runsMetadata.forEach(run => {
+            const seen = {};
+            run.cells.forEach(coord => {
+                const val = valuesByCoord[coord];
+                if (!val) return;
+                if (!seen[val]) seen[val] = [];
+                seen[val].push(coord);
+            });
+            Object.values(seen).forEach(coords => {
+                if (coords.length > 1) {
+                    coords.forEach(coord => {
+                        const target = inputs.find(i => i.dataset.coord === coord);
+                        if (target) target.classList.add('duplicate-error');
+                    });
+                }
+            });
+        });
+    }
+
+    function pressDigit(digit) {
+        clearAlert();
+        if (!activeInputElement) {
+            activeInputElement = document.querySelector('.node-input');
+        }
+        if (!activeInputElement) return;
+        activeInputElement.textContent = digit;
+        highlightRunDuplicates();
+
+        const inputs = Array.from(document.querySelectorAll('.node-input'));
+        const idx = inputs.indexOf(activeInputElement);
+        if (idx !== -1 && idx + 1 < inputs.length) {
+            setActiveInput(inputs[idx + 1]);
+        }
+    }
+
+    function pressBackspace() {
+        clearAlert();
+        if (!activeInputElement) return;
+        if (activeInputElement.textContent.trim()) {
+            activeInputElement.textContent = '';
+        } else {
+            const inputs = Array.from(document.querySelectorAll('.node-input'));
+            const idx = inputs.indexOf(activeInputElement);
+            if (idx > 0) {
+                setActiveInput(inputs[idx - 1]);
+                activeInputElement.textContent = '';
+            }
+        }
+        highlightRunDuplicates();
+    }
+
+    function verifySolution() {
+        if (!currentBoardData) return;
+        highlightRunDuplicates();
+        const inputs = Array.from(document.querySelectorAll('.node-input'));
+        if (!inputs.length) return;
+
+        const valuesByCoord = {};
+        for (const inp of inputs) {
+            const val = inp.textContent.trim();
+            if (val === '' || !/^[0-9]$/.test(val)) {
+                showAlert('error', 'Please fill every cell with a single digit (0–9).');
+                return;
+            }
+            valuesByCoord[inp.dataset.coord] = Number(val);
+        }
+
+        const user = getCurrentUserData();
+        const lvl = user.level;
+        const today = getTodayDateKey();
+        const lvlStat = user.stats[lvl];
+        if (!lvlStat.daily[today]) {
+            lvlStat.daily[today] = { played: 0, solved: 0, totalTime: 0, stars: 0 };
+        }
+
+        if (!currentPuzzlePlayedRecorded) {
+            lvlStat.played++;
+            lvlStat.daily[today].played++;
+            currentPuzzlePlayedRecorded = true;
+        }
+
+        for (const run of currentBoardData.runsMetadata) {
+            const nums = run.cells.map(coord => valuesByCoord[coord]);
+            if (new Set(nums).size !== nums.length) {
+                saveDB();
+                showAlert('error', 'Duplicate digits found within a run.');
+                return;
+            }
+            const prod = nums.reduce((a, b) => a * b, 1);
+            if (prod !== run.product) {
+                saveDB();
+                showAlert('error', `Run product is ${prod}, expected ${run.product}.`);
+                return;
+            }
+        }
+
+        clearInterval(sessionTimer);
+        const earnedStars = lvl * 2;
+        lvlStat.solved++;
+        lvlStat.totalTime += secondsElapsed;
+        lvlStat.stars += earnedStars;
+        lvlStat.daily[today].solved++;
+        lvlStat.daily[today].totalTime += secondsElapsed;
+        lvlStat.daily[today].stars += earnedStars;
+        user.stars += earnedStars;
+        incrementTodaySolvedCount();
+        saveDB();
+
+        showAlert('success', `Solved in ${formatTime(secondsElapsed)}! Earned +${earnedStars} ★`);
+    }
+
+    function toggleDailyBreakdown(lvl) {
+        const panel = document.getElementById(`daily-panel-${lvl}`);
+        if (!panel) return;
+        panel.classList.toggle('active');
+        if (!panel.classList.contains('active')) return;
+
+        const user = getCurrentUserData();
+        const daily = user.stats[lvl].daily || {};
+        const dates = Object.keys(daily).sort().reverse();
+        if (!dates.length) {
+            panel.innerHTML = '<div>No daily attempts recorded yet.</div>';
+            return;
+        }
+        panel.innerHTML = dates.map(d => {
+            const item = daily[d];
+            const acc = item.played ? `${Math.round((item.solved / item.played) * 100)}%` : 'NA';
+            const avg = item.solved ? `${Math.round(item.totalTime / item.solved)}s` : '0s';
+            return `<div><strong>${d}</strong> — Solved: ${item.solved}/${item.played} | Acc: ${acc} | Avg: ${avg} | Stars: ${item.stars} ★</div>`;
+        }).join('');
+    }
+
+    function renderScorecard() {
+        const user = getCurrentUserData();
+        const today = getTodayDateKey();
+        document.getElementById('sc-today-date').textContent = today;
+
+        let ovPuzzles = 0, ovSolved = 0, ovTime = 0, ovStars = 0;
+
+        LEVEL_KEYS.forEach(lvl => {
+            const st = user.stats[lvl];
+            const acc = st.played ? `${Math.round((st.solved / st.played) * 100)}%` : 'NA';
+            const avgTime = st.solved ? `${Math.round(st.totalTime / st.solved)}s` : '0s';
+
+            document.getElementById(`sc-l${lvl}-played`).textContent = st.played;
+            document.getElementById(`sc-l${lvl}-acc`).textContent = acc;
+            document.getElementById(`sc-l${lvl}-stars`).textContent = `${st.stars} ★`;
+            document.getElementById(`sc-l${lvl}-time`).textContent = avgTime;
+
+            const d = st.daily[today];
+            if (d) {
+                ovPuzzles += d.played;
+                ovSolved += d.solved;
+                ovTime += d.totalTime;
+                ovStars += d.stars;
+            }
+        });
+
+        document.getElementById('sc-ov-puzzles').textContent = ovPuzzles;
+        document.getElementById('sc-ov-acc').textContent = ovPuzzles ? `${Math.round((ovSolved / ovPuzzles) * 100)}%` : '0%';
+        document.getElementById('sc-ov-time').textContent = ovSolved ? `${Math.round(ovTime / ovSolved)}s` : '0s';
+        document.getElementById('sc-ov-stars').textContent = `${ovStars} ★`;
+    }
+
+    function clearScorecardHistory() {
+        const user = getCurrentUserData();
+        user.stats = createEmptyStats();
+        user.dailyScorecard = {};
+        saveDB();
+        renderScorecard();
+    }
+
+    function renderBadges() {
+        const user = getCurrentUserData();
+        const container = document.getElementById('badge-container');
+        container.innerHTML = BADGE_DEFINITIONS.map((b, i) => {
+            const unlocked = user.stars >= b.req;
+            return `
+                <div class="badge-item ${unlocked ? 'unlocked' : ''}">
+                    <div class="badge-info">
+                        <div class="badge-icon">${i + 1}</div>
+                        <div>
+                            <div style="font-weight:800;">${b.name}</div>
+                            <div style="font-size:0.75rem;color:var(--tb-subtext);">Requires ${b.req} ★</div>
+                        </div>
+                    </div>
+                    <div class="badge-status ${unlocked ? 'active' : ''}">${unlocked ? 'Unlocked' : 'Locked'}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderAccounts() {
+        const container = document.getElementById('account-list-container');
+        const names = Object.keys(db.users);
+        container.innerHTML = names.map(name => `
+            <div class="account-item ${name === db.activeUser ? 'active' : ''}" onclick="switchAccount('${name.replace(/'/g, "\\'")}')">
+                <strong>${name}</strong>
+                <span>${db.users[name].stars || 0} ★</span>
+            </div>
+        `).join('');
+    }
+
+    function switchAccount(name) {
+        if (!db.users[name]) return;
+        db.activeUser = name;
+        saveDB();
+        renderAccounts();
+        startNewSession();
+    }
+
+    function createAccount() {
+        const input = document.getElementById('input-new-account');
+        const name = input.value.trim();
+        if (!name) return;
+        if (!db.users[name]) {
+            db.users[name] = {
+                level: 1,
+                stars: 0,
+                dailyScorecard: {},
+                stats: createEmptyStats()
+            };
+        }
+        db.activeUser = name;
+        input.value = '';
+        saveDB();
+        renderAccounts();
+        startNewSession();
+    }
+
+    function deleteCurrentAccount() {
+        const names = Object.keys(db.users);
+        if (names.length <= 1) {
+            showAlert('error', 'At least one account must remain.');
+            return;
+        }
+        delete db.users[db.activeUser];
+        db.activeUser = Object.keys(db.users)[0];
+        saveDB();
+        renderAccounts();
+        startNewSession();
+    }
+
+    document.addEventListener('keydown', e => {
+        const gameActive = document.getElementById('view-game').classList.contains('active');
+        if (!gameActive) return;
+        if (/^[0-9]$/.test(e.key)) pressDigit(e.key);
+        else if (e.key === 'Backspace' || e.key === 'Delete') pressBackspace();
+        else if (e.key === 'Enter') verifySolution();
+    });
+
+    refreshHeaderUI();
+    startNewSession();
+</script>
+</body>
+</html>
